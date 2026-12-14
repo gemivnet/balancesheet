@@ -425,10 +425,15 @@ export class Engine {
     return nw
   }
 
+  /**
+   * Most you may owe in total. Secured on what you actually own -- liquid assets net
+   * of the debt itself -- so borrowed cash never counts as collateral for more
+   * borrowing (which let "borrow max" be pressed forever for unbounded cash).
+   */
   creditLimit(): Decimal {
     const f = this.state.finance
-    const liquid = this.state.cash.add(f.savings).add(this.holdingsValue())
-    return liquid.mul(1.5).add(1000)
+    const equity = this.state.cash.add(f.savings).add(this.holdingsValue()).sub(f.debt)
+    return Decimal.max(equity, 0).mul(1.5).add(1000)
   }
 
   borrow(amount: Decimal | number): boolean {
