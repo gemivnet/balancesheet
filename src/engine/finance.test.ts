@@ -39,6 +39,22 @@ describe('loans', () => {
     expect(e.state.cash.toNumber()).toBeCloseTo(limit, 2)
   })
 
+  it('borrowed cash is not collateral: borrowing max twice adds nothing', () => {
+    const e = newEngine(10_000)
+    expect(e.borrow(1e12)).toBe(true)
+    const debt = e.state.finance.debt.toNumber()
+    expect(debt).toBeCloseTo(10_000 * 1.5 + 1000, 2)
+    expect(e.borrow(1e12)).toBe(false) // no room left on the same equity
+    expect(e.state.finance.debt.toNumber()).toBeCloseTo(debt, 2)
+  })
+
+  it('repeated borrow max stays bounded', () => {
+    const e = newEngine(0)
+    for (let i = 0; i < 50; i++) e.borrow(e.creditLimit().sub(e.state.finance.debt))
+    expect(e.state.finance.debt.toNumber()).toBeCloseTo(1000, 2)
+    expect(e.state.cash.toNumber()).toBeCloseTo(1000, 2)
+  })
+
   it('debt grows with interest and can be repaid', () => {
     const e = newEngine(0)
     e.state.finance.debt = D(1000)
