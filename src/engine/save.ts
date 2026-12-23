@@ -13,6 +13,7 @@ import { INSTRUMENT_DEFS } from './market'
 import type { Bond, Contract, ContractBoard, GameState, ThemeId } from './types'
 
 const SAVE_KEY = 'ascii-tycoon-save'
+const TAB_KEY = 'ascii-tycoon-tab'
 
 interface SavedShape {
   version: number
@@ -163,6 +164,41 @@ export function deserialize(raw: string): GameState {
   }
 
   return state
+}
+
+/**
+ * Read a file the player picked. deserialize() fills anything missing with defaults, so
+ * any JSON at all would come back as a brand-new game; throw unless it really is a save.
+ */
+export function parseImport(raw: string): GameState {
+  const data = JSON.parse(raw) as Partial<SavedShape> | null
+  if (typeof data?.cash !== 'string' || typeof data.businesses !== 'object' || !data.businesses) {
+    throw new Error('not a save')
+  }
+  const state = deserialize(raw)
+  const { cash, lifetimeEarnings, finance } = state
+  for (const n of [cash, lifetimeEarnings, finance.savings, finance.debt]) {
+    if (Number.isNaN(n.toNumber())) throw new Error('not a number')
+  }
+  return state
+}
+
+/** Mark this tab as the one whose game is saved; see `ownsSave`. */
+export function claimSave(tab: string): void {
+  try {
+    localStorage.setItem(TAB_KEY, tab)
+  } catch {
+    // ignore
+  }
+}
+
+/** With the game open in several tabs, only the one used last may write the save. */
+export function ownsSave(tab: string): boolean {
+  try {
+    return (localStorage.getItem(TAB_KEY) ?? tab) === tab
+  } catch {
+    return true
+  }
 }
 
 export function save(state: GameState): void {
