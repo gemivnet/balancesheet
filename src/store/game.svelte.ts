@@ -7,7 +7,16 @@
 
 import { Engine } from '../engine/engine'
 import { initialState } from '../engine/state'
-import { load, save, hasSave, clearSave, serialize, deserialize } from '../engine/save'
+import {
+  load,
+  save,
+  hasSave,
+  clearSave,
+  serialize,
+  parseImport,
+  claimSave,
+  ownsSave,
+} from '../engine/save'
 import { applyOffline, MAX_OFFLINE_SECONDS } from '../engine/offline'
 import { BUSINESS_DEFS, BUSINESS_BY_ID } from '../engine/businesses'
 import { UPGRADE_DEFS } from '../engine/upgrades'
@@ -24,6 +33,7 @@ import type { Contract, ResourceId, ThemeId } from '../engine/types'
 
 let engine = new Engine(load() ?? initialState())
 let lastCitySig = ''
+const tabId = Math.random().toString(36).slice(2)
 
 const THEME_ORDER: ThemeId[] = ['mono', 'gray', 'dark', 'amber', 'blue']
 const THEME_UNLOCK: Record<ThemeId, string | null> = {
@@ -680,8 +690,26 @@ export function dismissOffline(): void {
 
 // ---- save management -----------------------------------------------------
 
+/** Save, unless the game has since been played in another tab (that would undo it). */
+function persist(): void {
+  if (ownsSave(tabId)) save(engine.state)
+}
+
+/** This tab is in use again: if another one was used meanwhile, continue from its save. */
+function takeOver(): void {
+  const mine = ownsSave(tabId)
+  claimSave(tabId) // also when nobody had: every tab may have been opened in the background
+  // Storage that is full refuses the claim; reloading at every press would freeze the game.
+  if (mine || !ownsSave(tabId)) return
+  engine = new Engine(load() ?? initialState())
+  lastCitySig = ''
+  applyOffline(engine)
+  hiddenAt = 0
+  snapshot()
+}
+
 export function downloadSave(): void {
-  save(engine.state)
+  persist()
   const blob = new Blob([serialize(engine.state)], { type: 'application/json' })
   const url = URL.createObjectURL(blob)
   const a = document.createElement('a')
@@ -700,9 +728,10 @@ export function importSave(raw: string): boolean {
   const previousEngine = engine
   const previousCitySig = lastCitySig
   try {
-    engine = new Engine(deserialize(raw))
+    engine = new Engine(parseImport(raw))
     lastCitySig = ''
     snapshot() // proves it renders; throws here on a bad save, before anything persists
+    claimSave(tabId)
     save(engine.state)
     return true
   } catch {
@@ -749,7 +778,7 @@ function frame(now: number): void {
     lastSnap = now
   }
   if (now - lastSave >= SAVE_MS) {
-    save(engine.state)
+    persist()
     lastSave = now
   }
   raf = requestAnimationFrame(frame)
@@ -758,8 +787,9 @@ function frame(now: number): void {
 function onVisibility(): void {
   if (document.hidden) {
     hiddenAt = Date.now()
-    save(engine.state)
+    persist()
   } else {
+    takeOver()
     if (hiddenAt) {
       const gap = (Date.now() - hiddenAt) / 1000
       if (gap > MIN_BG_CREDIT) engine.tick(Math.min(gap, MAX_OFFLINE_SECONDS))
@@ -771,12 +801,15 @@ function onVisibility(): void {
 }
 
 function onUnload(): void {
-  save(engine.state)
+  persist()
 }
 
 export function startGame(): void {
   if (started) return
   started = true
+  // A tab opened in the background waits for its turn: the one being played gets no event that
+  // would tell it to take the save back.
+  if (!document.hidden) claimSave(tabId)
 
   const off = applyOffline(engine)
   if (off) {
@@ -793,6 +826,10 @@ export function startGame(): void {
   raf = requestAnimationFrame(frame)
   document.addEventListener('visibilitychange', onVisibility)
   window.addEventListener('beforeunload', onUnload)
+  window.addEventListener('focus', takeOver)
+  window.addEventListener('pointerdown', takeOver, true)
+  window.addEventListener('keydown', takeOver, true)
+  window.addEventListener('blur', persist)
 }
 
 export function stopGame(): void {
@@ -801,5 +838,9 @@ export function stopGame(): void {
   cancelAnimationFrame(raf)
   document.removeEventListener('visibilitychange', onVisibility)
   window.removeEventListener('beforeunload', onUnload)
-  save(engine.state)
+  window.removeEventListener('focus', takeOver)
+  window.removeEventListener('pointerdown', takeOver, true)
+  window.removeEventListener('keydown', takeOver, true)
+  window.removeEventListener('blur', persist)
+  persist()
 }
