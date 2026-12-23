@@ -154,7 +154,8 @@ export class Engine {
     const rhs = this.state.cash.mul(g - 1).div(denom).add(1)
     if (rhs.lte(1)) return 0
     let n = Math.max(0, Math.floor(rhs.log10() / Math.log10(g)))
-    // Correct any floating-point overshoot.
+    // Correct floating-point error in either direction.
+    if (this.unitCost(id, n + 1).lte(this.state.cash)) n++
     while (n > 0 && this.unitCost(id, n).gt(this.state.cash)) n--
     return n
   }
@@ -254,6 +255,7 @@ export class Engine {
     const rhs = this.state.cash.mul(g - 1).div(denom).add(1)
     if (rhs.lte(1)) return 0
     let n = Math.max(0, Math.floor(rhs.log10() / Math.log10(g)))
+    if (this.facilityCost(id, n + 1).lte(this.state.cash)) n++
     while (n > 0 && this.facilityCost(id, n).gt(this.state.cash)) n--
     return n
   }

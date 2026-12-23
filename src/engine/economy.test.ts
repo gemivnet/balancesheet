@@ -58,3 +58,19 @@ describe('rent upgrades', () => {
     expect(e.rentPerSec().toNumber()).toBeCloseTo(before * 2, 6)
   })
 })
+
+describe('buy max', () => {
+  it('buys every unit the cash covers exactly', () => {
+    for (let owned = 1; owned < 60; owned++) {
+      for (const n of [1, 2, 3, 5, 10]) {
+        const e = new Engine(initialState())
+        e.state.businesses.lemonade.owned = owned
+        e.state.cash = e.unitCost('lemonade', n)
+        expect(e.maxAffordable('lemonade')).toBe(n)
+        e.state.facilities.logging.owned = owned
+        e.state.cash = e.facilityCost('logging', n)
+        expect(e.maxAffordableFacility('logging')).toBe(n)
+      }
+    }
+  })
+})
