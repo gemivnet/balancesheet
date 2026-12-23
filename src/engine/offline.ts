@@ -12,6 +12,10 @@ export interface OfflineResult {
   earned: Decimal
 }
 
+function bondPrincipal(engine: Engine): number {
+  return engine.state.finance.bonds.reduce((sum, b) => sum + b.principal, 0)
+}
+
 /**
  * Apply offline earnings based on how long since the state was last saved.
  * Returns null for negligible gaps or when nothing was earned.
@@ -21,8 +25,11 @@ export function applyOffline(engine: Engine, now: number = Date.now()): OfflineR
   if (!isFinite(elapsed) || elapsed < 30) return null
   const seconds = Math.min(elapsed, MAX_OFFLINE_SECONDS)
   const before = engine.state.cash
+  const lentBefore = bondPrincipal(engine)
   engine.tick(seconds)
-  const earned = engine.state.cash.sub(before)
+  // A bond that matured also returned the player's own money; only its interest was earned.
+  const returned = lentBefore - bondPrincipal(engine)
+  const earned = engine.state.cash.sub(before).sub(returned)
   if (earned.lte(0)) return null
   return { seconds, earned }
 }
