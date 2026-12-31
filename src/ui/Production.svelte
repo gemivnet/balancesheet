@@ -1,46 +1,50 @@
 <script lang="ts">
-  import { view, buildFacility, buildFacilityMax, buyUpgrade } from '../store/game.svelte'
+  import { Button, Tag } from 'stylesheet/svelte'
+  import { view, buildFacility, buildFacilityMax } from '../store/game.svelte'
+  import UpgradeList from './UpgradeList.svelte'
 </script>
 
-<div class="panel">
-  <h2>FACTORIES</h2>
-  <ul class="facilities">
+<section>
+  <h3 class="ss-panel-title">Factories</h3>
+  <ul class="ss-rows">
     {#each view.industry.facilities as f (f.id)}
-      <li class="facility" class:locked={!f.unlocked}>
-        <div class="fac-head">
-          <span class="glyph">[{f.glyph}]</span>
-          <span class="name">{f.name}</span>
-          <span class="owned">x{f.ownedText}</span>
-        </div>
-        <div class="fac-recipe">{f.recipe}</div>
-        {#if f.unlocked}
-          <div class="fac-actions">
-            <button onclick={() => buildFacility(f.id)} disabled={!f.canBuy}>
-              build 1 · {f.costText}
-            </button>
-            <button onclick={() => buildFacilityMax(f.id)} disabled={!f.canBuyMax}>
-              build {f.maxCount} · {f.costMaxText}
-            </button>
+      <li class:locked={!f.unlocked}>
+        <div class="item">
+          <div class="item-head">
+            <Tag>{f.glyph}</Tag>
+            <strong>{f.name}</strong>
+            <span class="ss-muted">x{f.ownedText}</span>
+            <span class="end ss-muted ss-small">{f.recipe}</span>
           </div>
-        {:else}
-          <div class="fac-locked">{f.unlockText}</div>
-        {/if}
+          {#if f.unlocked}
+            <div class="ss-row">
+              <Button
+                size="sm"
+                onclick={() => buildFacility(f.id)}
+                disabled={!f.canBuy}
+              >
+                Build 1 · {f.costText}
+              </Button>
+              <Button
+                size="sm"
+                onclick={() => buildFacilityMax(f.id)}
+                disabled={!f.canBuyMax}
+              >
+                Build {f.maxCount} · {f.costMaxText}
+              </Button>
+            </div>
+          {:else}
+            <span class="ss-hint">{f.unlockText}</span>
+          {/if}
+        </div>
       </li>
     {/each}
   </ul>
+</section>
 
-  {#if view.industry.machines.length > 0}
-    <h2>MACHINES</h2>
-    <ul class="upgrades">
-      {#each view.industry.machines as u (u.id)}
-        <li class="upgrade">
-          <button onclick={() => buyUpgrade(u.id)} disabled={!u.canBuy}>
-            <span class="u-name">{u.name}</span>
-            <span class="u-desc">{u.desc}</span>
-            <span class="u-cost">{u.cost}</span>
-          </button>
-        </li>
-      {/each}
-    </ul>
-  {/if}
-</div>
+{#if view.industry.machines.length > 0}
+  <section>
+    <h3 class="ss-panel-title">Machines</h3>
+    <UpgradeList upgrades={view.industry.machines} />
+  </section>
+{/if}

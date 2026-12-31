@@ -30,15 +30,18 @@ npm run dev      # http://localhost:5173
 | `npm run check` | type-check (`svelte-check` + `tsc`) |
 | `npm run format` | format with Prettier |
 
+Menus, windows and buttons come from the shared
+[stylesheet](https://github.com/gemivnet/stylesheet) library.
+
 It's a fully static site — no backend. Your game saves to the browser
-(`localStorage`); use **export save / import save** in the footer to back it up
+(`localStorage`); use **Export save / Import save** in Settings to back it up
 or move it between machines.
 
 ## How to play
 
 The **city is the game** — click its buildings to do everything:
 
-- **Your shops** → hit **WORK** to earn, buy units, and hire managers to automate them.
+- **Your shops** → hit **Work** to earn, buy units, and hire managers to automate them.
 - **HQ** → buy upgrades: stronger clicks, global income, and **UI upgrades** (themes,
   city gridlines, and the colourful **isometric** city).
 - **Town Hall** → take **jobs**. Types vary: quick **rush** orders, big **bulk** orders,
@@ -47,8 +50,8 @@ The **city is the game** — click its buildings to do everything:
 - **Factory** → build factories + machines and **sell** resources on the spot market.
 - **Bank** (unlocks at $2,000 earned) → savings, loans, bonds, and the live stock/FX market.
 
-Clicking **WORK** is always useful. Hire managers and build to earn while idle, then come
-back later for **offline earnings**. The ⚙ menu (top-right) holds save/export and themes.
+Clicking **Work** is always useful. Hire managers and build to earn while idle, then come
+back later for **offline earnings**. The gear button (top right) holds save/export and themes.
 
 ## Architecture
 

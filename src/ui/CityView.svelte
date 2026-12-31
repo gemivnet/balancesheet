@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { Segmented } from 'stylesheet/svelte'
   import { view } from '../store/game.svelte'
   import CityMap from './CityMap.svelte'
   import IsoCity from './IsoCity.svelte'
@@ -10,8 +11,15 @@
 <div class="city-view">
   {#if view.cityIso}
     <div class="city-toggle">
-      <button class:active={mode === 'iso'} onclick={() => (mode = 'iso')}>Iso</button>
-      <button class:active={mode === 'ascii'} onclick={() => (mode = 'ascii')}>ASCII</button>
+      <Segmented
+        label="Map view"
+        options={[
+          { value: 'iso', label: 'Iso' },
+          { value: 'ascii', label: 'ASCII' },
+        ]}
+        value={mode}
+        onChange={(v) => (mode = v as 'iso' | 'ascii')}
+      />
     </div>
     {#if mode === 'iso'}
       <IsoCity />

@@ -1,6 +1,8 @@
 <script lang="ts">
   import { onMount } from 'svelte'
+  import { EmptyState, Notes } from 'stylesheet/svelte'
   import { view, uiState, startGame, stopGame } from './store/game.svelte'
+  import { THEMES } from './theme/themes'
   import GameHud from './ui/GameHud.svelte'
   import CityView from './ui/CityView.svelte'
   import FloatingWindow from './ui/FloatingWindow.svelte'
@@ -15,14 +17,21 @@
   import OfflineModal from './ui/OfflineModal.svelte'
 
   const TITLES: Record<string, string> = {
-    ops: 'OPERATIONS',
-    hq: 'HEADQUARTERS — UPGRADES',
-    jobs: 'TOWN HALL — JOBS',
-    realestate: 'REAL ESTATE',
-    factory: 'FACTORY',
-    bank: 'BANK',
-    settings: 'SETTINGS',
+    ops: 'Operations',
+    hq: 'Headquarters: upgrades',
+    jobs: 'Town Hall: jobs',
+    realestate: 'Real estate',
+    factory: 'Factory',
+    bank: 'Bank',
+    settings: 'Settings',
   }
+
+  // The look sits on <html>, so the page, dialogs and notes all take it.
+  $effect(() => {
+    const root = document.documentElement
+    root.dataset.look = view.theme
+    root.dataset.theme = THEMES[view.theme].dark ? 'dark' : 'light'
+  })
 
   onMount(() => {
     startGame()
@@ -30,7 +39,7 @@
   })
 </script>
 
-<div class="app game theme-{view.theme}">
+<div class="app">
   <div class="city-bg">
     <CityView />
   </div>
@@ -54,9 +63,10 @@
         {#if view.finance.unlocked}
           <Finance />
         {:else}
-          <p class="locked-note">
-            The bank opens once you've earned <strong>$2,000</strong> in total. Keep building!
-          </p>
+          <EmptyState>
+            The bank opens once you've earned <strong>$2,000</strong> in total. Keep
+            building!
+          </EmptyState>
         {/if}
       {:else if id === 'settings'}
         <Settings />
@@ -67,4 +77,6 @@
   {#if view.offline}
     <OfflineModal />
   {/if}
+
+  <Notes />
 </div>

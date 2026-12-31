@@ -45,7 +45,7 @@ src/
   store/game.svelte.ts   tick loop + the reactive `view` snapshot + all actions
   ui/             full-screen city (CityView: ASCII/IsoCity) + draggable FloatingWindow panels from clicking buildings
   render/         Renderer interface (the iso renderer itself lives in ui/IsoCity.svelte)
-  theme/          UI theme tiers
+  theme/          UI theme tiers (color sets)
 ```
 
 ## How to add content (the common case)
@@ -59,9 +59,14 @@ upgrades is auto-generated for it in `upgrades.ts`. Use a stable, unique `id`
 **A new upgrade:** add to `CLICK_UPGRADES`, `GLOBAL_UPGRADES`, or `UI_UPGRADES` in
 `engine/upgrades.ts`. Pick a stable `id`. `requires` gates when it appears.
 
-**A new UI upgrade / theme tier:** add a `ThemeId` in `types.ts`, a `.theme-<id>`
-block in `app.css`, an entry in `theme/themes.ts`, and a `kind: 'ui'` upgrade with
-`ui: { type: 'theme', theme: '<id>' }`. The App applies `theme-<id>` to the root.
+**A new UI upgrade / theme tier:** add a `ThemeId` in `types.ts`, a
+`:root[data-look='<id>']` color block in `app.css`, an entry in `theme/themes.ts`
+(`dark: true` for a dark one), and a `kind: 'ui'` upgrade with
+`ui: { type: 'theme', theme: '<id>' }`. The App puts `data-look="<id>"` on `<html>`.
+
+**Menus, windows and buttons** use the shared library
+[stylesheet](https://github.com/gemivnet/stylesheet) (`stylesheet/svelte` parts and
+`ss-` classes). `app.css` holds only layout, the map and the looks' colors.
 
 **A new facility:** add to `FACILITY_DEFS` in `facilities.ts` (inputs/outputs are per
 owned unit, per second). Machine upgrades generate automatically. Keep producers

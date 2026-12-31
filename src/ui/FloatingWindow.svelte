@@ -1,14 +1,23 @@
+<script module lang="ts">
+  let spawn = 0
+</script>
+
 <script lang="ts">
   import type { Snippet } from 'svelte'
+  import { IconButton } from 'stylesheet/svelte'
   import { closeMenu, focusMenu } from '../store/game.svelte'
 
-  let { id, title, z, children }: { id: string; title: string; z: number; children: Snippet } =
-    $props()
+  let {
+    id,
+    title,
+    z,
+    children,
+  }: { id: string; title: string; z: number; children: Snippet } = $props()
 
   // Stagger each newly-opened window so they don't stack exactly.
   const slot = spawn++ % 6
   let px = $state(70 + slot * 32)
-  let py = $state(64 + slot * 32)
+  let py = $state(80 + slot * 32)
 
   let dragging = false
   let sx = 0
@@ -49,14 +58,17 @@
   onpointerleave={up}
 >
   <div class="fw-head">
-    <span class="fw-title">{title}</span>
-    <button class="fw-x" onclick={() => closeMenu(id)} aria-label="close">×</button>
+    <h2 class="ss-panel-title">{title}</h2>
+    <IconButton
+      class="fw-x"
+      icon="close"
+      label="Close"
+      variant="ghost"
+      size="sm"
+      onclick={() => closeMenu(id)}
+    />
   </div>
   <div class="fw-body">
     {@render children()}
   </div>
 </div>
-
-<script module lang="ts">
-  let spawn = 0
-</script>

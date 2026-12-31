@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { Button, Confirm, Field, Segmented, notify } from 'stylesheet/svelte'
   import {
     view,
     downloadSave,
@@ -20,45 +21,71 @@
     const file = input.files?.[0]
     if (!file) return
     const text = await file.text()
-    if (!importSave(text)) alert('That does not look like a valid ASCII Tycoon save.')
+    if (!importSave(text)) {
+      notify('That does not look like a valid ASCII Tycoon save.', {
+        tone: 'bad',
+      })
+    }
     input.value = ''
-  }
-
-  function confirmReset() {
-    if (confirm('Erase your game and start over? This cannot be undone.')) resetGame()
   }
 </script>
 
-<div class="settings">
-  <h3>Save</h3>
-  <div class="settings-row">
-    <button onclick={downloadSave}>export save</button>
-    <button onclick={() => fileInput.click()}>import save</button>
-    <input bind:this={fileInput} type="file" accept=".json,application/json" onchange={onFile} hidden />
-    <button class="danger" onclick={confirmReset}>reset game</button>
+<section class="ss-stack">
+  <h3 class="ss-panel-title">Save</h3>
+  <div class="ss-row">
+    <Button onclick={downloadSave}>Export save</Button>
+    <Button onclick={() => fileInput.click()}>Import save</Button>
+    <input
+      bind:this={fileInput}
+      type="file"
+      accept=".json,application/json"
+      onchange={onFile}
+      hidden
+    />
+    <Confirm
+      question="Erase your game and start over? This cannot be undone."
+      action="Erase game"
+      onConfirm={resetGame}
+    >
+      Reset game
+    </Confirm>
   </div>
-
-  {#if view.themes.some((t) => t.unlocked && t.id !== 'mono')}
-    <h3>Theme</h3>
-    <div class="settings-row">
-      {#each view.themes as t (t.id)}
-        {#if t.unlocked}
-          <button class:active={t.active} onclick={() => setTheme(t.id)}>{t.label}</button>
-        {/if}
-      {/each}
-    </div>
-  {/if}
-
-  <h3>Map seed</h3>
-  <div class="settings-row">
-    <input class="seed-input" type="number" bind:value={seedInput} aria-label="map seed" />
-    <button onclick={applySeed}>apply</button>
-    <button onclick={rerollMap}>random</button>
-  </div>
-  <p class="hint">
-    Current seed: <strong>{view.citySeed}</strong>. The same seed always grows the same map look
-    (rivers, districts, building shapes) — paste in a seed to copy a city. (Cosmetic only.)
+  <p class="ss-hint">
+    ASCII Tycoon saves to this browser. Export a save to back it up or move it.
   </p>
+</section>
 
-  <p class="hint">ASCII Tycoon saves to this browser. Export a save to back it up or move it.</p>
-</div>
+{#if view.themes.some((t) => t.unlocked && t.id !== 'mono')}
+  <section class="ss-stack">
+    <h3 class="ss-panel-title">Theme</h3>
+    <div>
+      <Segmented
+        label="Theme"
+        options={view.themes
+          .filter((t) => t.unlocked)
+          .map((t) => ({ value: t.id, label: t.label }))}
+        value={view.theme}
+        onChange={setTheme}
+      />
+    </div>
+  </section>
+{/if}
+
+<details class="seed">
+  <summary class="ss-panel-title">Map seed</summary>
+  <div class="ss-row">
+    <input
+      class="ss-input seed-input"
+      type="number"
+      bind:value={seedInput}
+      aria-label="Map seed"
+    />
+    <Button onclick={applySeed}>Apply</Button>
+    <Button onclick={rerollMap}>Random</Button>
+  </div>
+  <p class="ss-hint">
+    Current seed: <strong>{view.citySeed}</strong>. The same seed always grows
+    the same map look (rivers, districts, building shapes) — paste in a seed to
+    copy a city. (Cosmetic only.)
+  </p>
+</details>

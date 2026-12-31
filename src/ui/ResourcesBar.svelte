@@ -1,25 +1,26 @@
 <script lang="ts">
+  import { Button } from 'stylesheet/svelte'
   import { view, sellResource } from '../store/game.svelte'
 </script>
 
-<div class="panel">
-  <h2>RESOURCES</h2>
-  <div class="resource-strip">
+<section>
+  <h3 class="ss-panel-title">Resources</h3>
+  <ul class="ss-rows">
     {#each view.industry.resources as r (r.id)}
-      <div class="resource">
-        <span class="r-glyph">{r.glyph}</span>
-        <span class="r-name">{r.name}</span>
-        <span class="r-amt">{r.amountText}</span>
-        <span class="r-rate">{r.rateText}</span>
-        <button
-          class="r-sell"
+      <li>
+        <span class="grow"
+          >{r.glyph} {r.name}<span class="sub">{r.rateText}</span></span
+        >
+        <span class="fig">{r.amountText}</span>
+        <Button
+          size="sm"
           onclick={() => sellResource(r.id)}
           disabled={!r.canSell}
           title="Sell your whole stock at {r.sellValueText} each"
         >
-          sell @ {r.sellValueText}
-        </button>
-      </div>
+          Sell @ {r.sellValueText}
+        </Button>
+      </li>
     {/each}
-  </div>
-</div>
+  </ul>
+</section>

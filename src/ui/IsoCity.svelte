@@ -1,5 +1,6 @@
 <script lang="ts">
   import { onMount, untrack } from 'svelte'
+  import { Button } from 'stylesheet/svelte'
   import { view, setActive, openMenu } from '../store/game.svelte'
   import { makeWorld, type World, type WorldTile, type Shop } from '../render/worldgen'
 
@@ -533,8 +534,8 @@
     {/if}
   </div>
   <div class="city-controls">
-    <button class="mini" onclick={() => zoomBy(1 / 1.25)} aria-label="zoom out">−</button>
-    <button class="mini" onclick={fitView}>recenter</button>
-    <button class="mini" onclick={() => zoomBy(1.25)} aria-label="zoom in">+</button>
+    <Button size="sm" onclick={() => zoomBy(1 / 1.25)} aria-label="Zoom out">−</Button>
+    <Button size="sm" onclick={fitView}>Recenter</Button>
+    <Button size="sm" onclick={() => zoomBy(1.25)} aria-label="Zoom in">+</Button>
   </div>
 </div>

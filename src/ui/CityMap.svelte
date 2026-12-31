@@ -1,5 +1,6 @@
 <script lang="ts">
   import { onMount } from 'svelte'
+  import { Button } from 'stylesheet/svelte'
   import { view, setActive, openMenu } from '../store/game.svelte'
   import type { CityCell } from '../store/game.svelte'
 
@@ -65,17 +66,27 @@
     onpointerup={up}
     onpointerleave={up}
   >
-    <div class="city-grid" class:grid-lines={view.cityGrid} style="--cols:{view.city.cols}">
+    <div
+      class="city-grid"
+      class:grid-lines={view.cityGrid}
+      style="--cols:{view.city.cols}"
+    >
       {#each view.city.cells as cell (cell.key)}
         {#if cell.kind === 'empty'}
           <span class="tile empty">{cell.glyph}</span>
         {:else}
-          <button class="tile {cell.kind}" title={cell.label} onclick={() => onTile(cell)}>
+          <button
+            class="tile {cell.kind}"
+            title={cell.label}
+            onclick={() => onTile(cell)}
+          >
             {cell.glyph}
           </button>
         {/if}
       {/each}
     </div>
   </div>
-  <button class="city-recenter mini" onclick={recenter}>recenter</button>
+  <div class="city-controls">
+    <Button size="sm" onclick={recenter}>Recenter</Button>
+  </div>
 </div>

@@ -27,6 +27,7 @@
     "vitest": "^4.1.9"
   },
   "dependencies": {
-    "break_infinity.js": "^2.2.0"
+    "break_infinity.js": "^2.2.0",
+    "stylesheet": "https://github.com/gemivnet/stylesheet/archive/refs/tags/v2.0.0.tar.gz"
   }
 }
