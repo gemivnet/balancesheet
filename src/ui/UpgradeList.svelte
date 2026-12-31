@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { Button } from 'stylesheet/svelte'
+  import { Button, Tag } from 'stylesheet/svelte'
   import { buyUpgrade, type UpgradeRow } from '../store/game.svelte'
 
   let { upgrades }: { upgrades: UpgradeRow[] } = $props()
@@ -9,7 +9,7 @@
   {#each upgrades as u (u.id)}
     <li>
       <span class="grow"
-        ><strong>{u.name}</strong><span class="sub">{u.desc}</span></span
+        ><strong>{u.name}</strong>{#if u.kind === 'ui'}{' '}<Tag>Look</Tag>{/if}<span class="sub">{u.desc}</span></span
       >
       <Button
         size="sm"

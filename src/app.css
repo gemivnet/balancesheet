@@ -308,7 +308,7 @@ button.tile.forSale {
     right: var(--space-2);
     bottom: var(--space-2);
     width: auto;
-    max-height: calc(100dvh - 132px);
+    max-height: calc(100dvh - 152px);
   }
   .fw-head {
     cursor: default;
