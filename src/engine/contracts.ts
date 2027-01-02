@@ -60,8 +60,7 @@ export function generateContract(id: number): Contract {
     const used = new Set<ResourceId>()
     const items: ContractItem[] = []
     for (let k = 0; k < n; k++) {
-      let r = pick(CONTRACT_RESOURCES)
-      for (let g = 0; used.has(r) && g < 8; g++) r = pick(CONTRACT_RESOURCES)
+      const r = pick(CONTRACT_RESOURCES.filter((x) => !used.has(x)))
       used.add(r)
       items.push({ resource: r, amount: Math.round(rand(15, 45)) })
     }

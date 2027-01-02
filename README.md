@@ -5,9 +5,8 @@ and — as you earn — **upgrades its own interface** toward a Habbo-style isom
 city.
 
 Click to do the work yourself, reinvest into more businesses, hire managers to
-automate them, then watch the money pile up while you're away. Grounded economics
-now; a scrollable city map, factories, and a finance market (stocks, bonds, FX,
-loans) are on the roadmap.
+automate them, then watch the money pile up while you're away. There is a
+scrollable city map, factories, and a finance market (stocks, bonds, FX, loans).
 
 > **Status: playable** — a **city-first** game: the isometric/ASCII city fills the
 > screen and you click its buildings to run everything — shops, jobs, real estate,

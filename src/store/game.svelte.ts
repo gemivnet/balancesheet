@@ -26,7 +26,7 @@ import { FACILITY_DEFS } from '../engine/facilities'
 import { RESOURCE_DEFS, RESOURCE_BY_ID } from '../engine/resources'
 import { MAX_ACTIVE } from '../engine/contracts'
 import { INSTRUMENT_DEFS } from '../engine/market'
-import { BOND_PRODUCTS, BOND_BY_ID, SAVINGS_APR, LOAN_APR } from '../engine/finance'
+import { BOND_PRODUCTS, BOND_BY_ID, SAVINGS_APR, LOAN_APR, GAME_YEAR } from '../engine/finance'
 import { THEMES } from '../theme/themes'
 import type { CellKind, PlacedCell, CivicId } from '../engine/city'
 import type { Contract, ResourceId, ThemeId } from '../engine/types'
@@ -230,7 +230,7 @@ export const view = $state({
   activeName: '',
   businesses: [] as BusinessRow[],
   upgrades: [] as UpgradeRow[],
-  offline: null as null | { seconds: number; earnedText: string },
+  offline: null as null | { seconds: number; earnedText: string; interestText: string },
   city: {
     tierName: 'Hamlet',
     rentalCount: 0,
@@ -260,6 +260,7 @@ export const view = $state({
     netWorthText: '$0.00',
     savingsText: '$0.00',
     aprText: `${Math.round(SAVINGS_APR * 100)}%/yr`,
+    yearText: `${GAME_YEAR / 60} minutes`,
     canDeposit: false,
     canWithdraw: false,
     debtText: '$0.00',
@@ -705,6 +706,7 @@ function takeOver(): void {
   lastCitySig = ''
   applyOffline(engine)
   hiddenAt = 0
+  resetClock()
   snapshot()
 }
 
@@ -714,7 +716,8 @@ export function downloadSave(): void {
   const url = URL.createObjectURL(blob)
   const a = document.createElement('a')
   a.href = url
-  a.download = `ascii-tycoon-${new Date().toISOString().slice(0, 10)}.save.json`
+  // sv-SE writes YYYY-MM-DD, in the player's own time zone
+  a.download = `ascii-tycoon-${new Date().toLocaleDateString('sv-SE')}.save.json`
   a.click()
   URL.revokeObjectURL(url)
 }
@@ -759,18 +762,30 @@ const MAX_DT = 1 // clamp per-frame dt; large gaps are handled by offline/visibi
 const SNAP_MS = 50 // ~20Hz UI refresh
 const SAVE_MS = 15000
 const MIN_BG_CREDIT = 1
+const SLEEP_S = 30 // as long as applyOffline asks for
 
 let raf = 0
 let last = 0
+let lastWall = 0
 let lastSnap = 0
 let lastSave = 0
 let hiddenAt = 0
 let started = false
 
+function resetClock(): void {
+  last = performance.now()
+  lastWall = Date.now()
+}
+
 function frame(now: number): void {
+  raf = requestAnimationFrame(frame)
+  if (document.hidden) return // onVisibility credits that time
   const dt = Math.min((now - last) / 1000, MAX_DT)
+  // The computer slept with the game in view: no event says so, and the frame clock may have stopped too.
+  const asleep = (Date.now() - lastWall) / 1000
   last = now
-  engine.tick(dt)
+  lastWall = Date.now()
+  engine.tick(asleep > SLEEP_S ? Math.min(asleep, MAX_OFFLINE_SECONDS) : dt)
   engine.tickContracts(dt)
   engine.tickMarkets(dt)
   if (now - lastSnap >= SNAP_MS) {
@@ -781,7 +796,6 @@ function frame(now: number): void {
     persist()
     lastSave = now
   }
-  raf = requestAnimationFrame(frame)
 }
 
 function onVisibility(): void {
@@ -795,13 +809,14 @@ function onVisibility(): void {
       if (gap > MIN_BG_CREDIT) engine.tick(Math.min(gap, MAX_OFFLINE_SECONDS))
       hiddenAt = 0
     }
-    last = performance.now()
+    resetClock()
     snapshot()
   }
 }
 
 function onUnload(): void {
-  persist()
+  // Hidden since a while: it was saved then, and a new time stamp would lose the time since.
+  if (!document.hidden) persist()
 }
 
 export function startGame(): void {
@@ -816,11 +831,14 @@ export function startGame(): void {
     view.offline = {
       seconds: Math.round(off.seconds),
       earnedText: formatMoney(off.earned, engine.state.ui.abbreviate),
+      interestText: off.interest.gt(0)
+        ? formatMoney(off.interest, engine.state.ui.abbreviate)
+        : '',
     }
   }
 
   snapshot()
-  last = performance.now()
+  resetClock()
   lastSnap = last
   lastSave = last
   raf = requestAnimationFrame(frame)

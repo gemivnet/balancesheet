@@ -11,9 +11,14 @@
   } from '../store/game.svelte'
 
   let fileInput: HTMLInputElement
-  let seedInput = $state(view.citySeed)
+  let seedInput = $state<number | null>(view.citySeed) // null while the field is empty
   function applySeed() {
-    setSeed(Number(seedInput))
+    if (seedInput !== null) setSeed(seedInput)
+    seedInput = view.citySeed
+  }
+  function randomSeed() {
+    rerollMap()
+    seedInput = view.citySeed
   }
 
   async function onFile(e: Event) {
@@ -81,7 +86,7 @@
       aria-label="Map seed"
     />
     <Button onclick={applySeed}>Apply</Button>
-    <Button onclick={rerollMap}>Random</Button>
+    <Button onclick={randomSeed}>Random</Button>
   </div>
   <p class="ss-hint">
     Current seed: <strong>{view.citySeed}</strong>. The same seed always grows

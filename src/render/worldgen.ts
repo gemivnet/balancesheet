@@ -229,6 +229,13 @@ export function makeWorld(seed: number, shops: Shop[], rentals: number, density:
       taken.add(`${lot.x},${lot.y}`)
     }
   }
+  // a small island may not have five lots that far apart
+  for (const lot of lots) {
+    if (spots.length >= CIVIC_DEFS.length) break
+    if (taken.has(`${lot.x},${lot.y}`)) continue
+    spots.push({ x: lot.x, y: lot.y })
+    taken.add(`${lot.x},${lot.y}`)
+  }
   spots.forEach((s, i) => {
     const def = CIVIC_DEFS[i]
     const t = at(s.x, s.y)
@@ -237,7 +244,13 @@ export function makeWorld(seed: number, shops: Shop[], rentals: number, density:
     t.label = def.name
   })
 
-  const bizLots = lots.filter((l) => !taken.has(`${l.x},${l.y}`) && l.zone !== 'industrial')
+  // Free lots, those in a fitting zone first: what the player owns is drawn even when that zone is full.
+  const freeLots = (fits: (z: Zone) => boolean) => {
+    const free = lots.filter((l) => !taken.has(`${l.x},${l.y}`))
+    return [...free.filter((l) => fits(l.zone)), ...free.filter((l) => !fits(l.zone))]
+  }
+
+  const bizLots = freeLots((z) => z !== 'industrial')
   shops.forEach((shop, i) => {
     const lot = bizLots[i]
     if (!lot) return
@@ -248,7 +261,7 @@ export function makeWorld(seed: number, shops: Shop[], rentals: number, density:
     t.label = shop.name
   })
 
-  const resiLots = lots.filter((l) => !taken.has(`${l.x},${l.y}`) && l.zone === 'residential')
+  const resiLots = freeLots((z) => z === 'residential')
   let placed = 0
   for (const lot of resiLots) {
     const t = at(lot.x, lot.y)

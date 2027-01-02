@@ -1,4 +1,4 @@
-import { describe, it, expect } from 'vitest'
+import { describe, it, expect, vi } from 'vitest'
 import { Engine } from './engine'
 import { initialState } from './state'
 import { D } from './num'
@@ -90,6 +90,17 @@ describe('contracts', () => {
     expect(e.state.contracts.active).toHaveLength(0)
   })
 
+  it('counts a resource listed twice as one sum', () => {
+    const e = newEngine()
+    const wood = (amount: number) => ({ resource: 'wood' as const, amount })
+    e.state.contracts.active = [order({ items: [wood(30), wood(40)] })]
+    e.state.resources.wood = D(45)
+    expect(e.deliverContract(1)).toBe(false)
+    e.state.resources.wood = D(70)
+    expect(e.deliverContract(1)).toBe(true)
+    expect(e.state.resources.wood.toNumber()).toBe(0)
+  })
+
   it('active contracts expire when their timer runs out', () => {
     const e = newEngine()
     e.state.contracts.available = [order()]
@@ -104,6 +115,18 @@ describe('contracts', () => {
     e.state.contracts.refreshTimer = 0
     e.tickContracts(0.1)
     expect(e.state.contracts.available.length).toBe(1)
+  })
+
+  it('never asks for the same resource twice in one job', () => {
+    // the picks that used to end in a mega job for wood, ore and wood again
+    const rolls = [0.99, 0, 0.5, 0.2, 0.5, ...Array(9).fill(0)]
+    const random = vi
+      .spyOn(Math, 'random')
+      .mockImplementation(() => rolls.shift() ?? 0.5)
+    const c = generateContract(1)
+    random.mockRestore()
+    expect(c.type).toBe('mega')
+    expect(new Set(c.items.map((i) => i.resource)).size).toBe(3)
   })
 
   it('generates valid contracts across all job types', () => {

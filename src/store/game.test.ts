@@ -1,4 +1,4 @@
-import { beforeEach, describe, expect, it, vi } from 'vitest'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { Engine } from '../engine/engine'
 import { initialState } from '../engine/state'
 import { serialize, deserialize } from '../engine/save'
@@ -66,6 +66,67 @@ describe('importing a file that is not a save', () => {
     e.state.stats.totalClicks = 7
     expect(tab.game.importSave(serialize(e.state))).toBe(true)
     expect(saved().stats.totalClicks).toBe(7)
+  })
+})
+
+describe('a stored save that cannot be read', () => {
+  it('is kept aside when a new game takes its place', async () => {
+    store.set(KEY, '{"cash":"12')
+    const tab = await openTab()
+    tab.blur()
+    expect(saved().cash.toNumber()).toBe(0)
+    expect(store.get(KEY + '-unreadable')).toBe('{"cash":"12')
+  })
+})
+
+describe('time away', () => {
+  /** Ten rentals and nothing else, so what was earned is rent for the time away. */
+  function renter() {
+    const e = new Engine(initialState())
+    e.state.rentals = 10
+    store.set(KEY, serialize(e.state))
+    return e.rentPerSec().toNumber()
+  }
+  beforeEach(() => void vi.useFakeTimers({ now: new Date(2026, 11, 31, 23, 30), toFake: ['Date'] }))
+  afterEach(() => void vi.useRealTimers())
+
+  it('counts when the tab was hidden first and closed later, over New Year too', async () => {
+    const rent = renter()
+    const tab = await openTab()
+    tab.hide()
+    vi.advanceTimersByTime(3600_000)
+    tab.close()
+    const again = await openTab()
+    expect(again.game.view.offline?.seconds).toBe(3600)
+    again.close()
+    expect(saved().cash.toNumber()).toBeCloseTo(rent * 3600, 3)
+  })
+
+  it('counts once when the computer slept with the game in view', async () => {
+    const rent = renter()
+    let frame = (_: number) => {}
+    vi.stubGlobal('requestAnimationFrame', (f: typeof frame) => ((frame = f), 1))
+    const tab = await openTab()
+    const t = performance.now()
+    vi.advanceTimersByTime(3600_000)
+    frame(t) // the frame clock stood still
+    frame(t)
+    tab.close()
+    expect(saved().cash.toNumber()).toBeCloseTo(rent * 3600, 3)
+  })
+
+  it('a frame drawn while hidden does not count the time twice', async () => {
+    const rent = renter()
+    let frame = (_: number) => {}
+    vi.stubGlobal('requestAnimationFrame', (f: typeof frame) => ((frame = f), 1))
+    const tab = await openTab()
+    const t = performance.now()
+    tab.hide()
+    vi.advanceTimersByTime(3600_000)
+    frame(t + 3600_000)
+    tab.show()
+    tab.close()
+    expect(saved().cash.toNumber()).toBeCloseTo(rent * 3600, 3)
   })
 })
 

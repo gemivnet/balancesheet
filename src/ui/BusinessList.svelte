@@ -54,7 +54,7 @@
                 onclick={() => buyMax(b.id)}
                 disabled={!b.canBuyMax}
               >
-                Buy {b.maxCount} · {b.costMax}
+                {b.canBuyMax ? `Buy ${b.maxCount} · ${b.costMax}` : 'Buy max'}
               </Button>
               {#if !b.managed}
                 <Button

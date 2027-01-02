@@ -1,5 +1,4 @@
 <script lang="ts">
-  import { onMount } from 'svelte'
   import { Button } from 'stylesheet/svelte'
   import { view, setActive, openMenu } from '../store/game.svelte'
   import type { CityCell } from '../store/game.svelte'
@@ -34,8 +33,8 @@
     panning = false
   }
 
-  function onTile(cell: CityCell) {
-    if (moved) return // it was a drag, not a click
+  function onTile(cell: CityCell, e: MouseEvent) {
+    if (moved && e.detail) return // it was a drag, not a click (a key press has no detail)
     if (cell.kind === 'business' && cell.businessId) {
       setActive(cell.businessId)
       openMenu('ops')
@@ -52,7 +51,13 @@
     viewport.scrollTop = (viewport.scrollHeight - viewport.clientHeight) / 2
   }
 
-  onMount(recenter)
+  // The first tiles come after this map is mounted (App starts the game last).
+  let centered = false
+  $effect(() => {
+    if (centered || view.city.cells.length === 0) return
+    centered = true
+    recenter()
+  })
 </script>
 
 <div class="city-render">
@@ -78,7 +83,7 @@
           <button
             class="tile {cell.kind}"
             title={cell.label}
-            onclick={() => onTile(cell)}
+            onclick={(e) => onTile(cell, e)}
           >
             {cell.glyph}
           </button>

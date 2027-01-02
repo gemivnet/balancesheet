@@ -19,8 +19,9 @@
     floaties.push({
       id,
       text: '+' + text,
-      x: e.clientX - rect.left,
-      y: e.clientY - rect.top,
+      // a key press has no pointer position: rise from the middle
+      x: e.detail ? e.clientX - rect.left : rect.width / 2,
+      y: e.detail ? e.clientY - rect.top : rect.height / 2,
     })
     setTimeout(() => {
       floaties = floaties.filter((f) => f.id !== id)

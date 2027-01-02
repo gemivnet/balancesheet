@@ -33,6 +33,10 @@
     root.dataset.theme = THEMES[view.theme].dark ? 'dark' : 'light'
   })
 
+  // Raising a window changes its z-index only. Moving it in the page would drop the click that
+  // raised it and scroll it back to the top, so the page keeps one fixed order.
+  const openIds = $derived([...uiState.windows].sort())
+
   onMount(() => {
     startGame()
     return () => stopGame()
@@ -46,8 +50,12 @@
 
   <GameHud />
 
-  {#each uiState.windows as id, i (id)}
-    <FloatingWindow {id} title={TITLES[id] ?? id} z={i}>
+  {#each openIds as id (id)}
+    <FloatingWindow
+      {id}
+      title={TITLES[id] ?? id}
+      z={uiState.windows.indexOf(id)}
+    >
       {#if id === 'ops'}
         <Operations />
       {:else if id === 'hq'}

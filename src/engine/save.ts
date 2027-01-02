@@ -13,6 +13,7 @@ import { INSTRUMENT_DEFS } from './market'
 import type { Bond, Contract, ContractBoard, GameState, ThemeId } from './types'
 
 const SAVE_KEY = 'ascii-tycoon-save'
+const UNREADABLE_KEY = 'ascii-tycoon-save-unreadable'
 const TAB_KEY = 'ascii-tycoon-tab'
 
 interface SavedShape {
@@ -211,10 +212,17 @@ export function save(state: GameState): void {
 }
 
 export function load(): GameState | null {
+  let raw: string | null = null
   try {
-    const raw = localStorage.getItem(SAVE_KEY)
+    raw = localStorage.getItem(SAVE_KEY)
     return raw ? deserialize(raw) : null
   } catch {
+    // The new game will be saved over it; keep a copy, as it may be this version that can't read it.
+    try {
+      if (raw) localStorage.setItem(UNREADABLE_KEY, raw)
+    } catch {
+      // ignore
+    }
     return null
   }
 }

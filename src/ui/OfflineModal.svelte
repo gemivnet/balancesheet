@@ -25,6 +25,11 @@
       >.
     </p>
     <p class="text-stat">+{view.offline.earnedText}</p>
+    {#if view.offline.interestText}
+      <p>
+        Your loan grew by <strong>{view.offline.interestText}</strong> in interest.
+      </p>
+    {/if}
     {#snippet actions()}
       <Button variant="primary" onclick={dismissOffline}>Collect</Button>
     {/snippet}

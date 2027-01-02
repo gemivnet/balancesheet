@@ -30,7 +30,9 @@
                 onclick={() => buildFacilityMax(f.id)}
                 disabled={!f.canBuyMax}
               >
-                Build {f.maxCount} · {f.costMaxText}
+                {f.canBuyMax
+                  ? `Build ${f.maxCount} · ${f.costMaxText}`
+                  : 'Build max'}
               </Button>
             </div>
           {:else}

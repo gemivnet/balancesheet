@@ -195,12 +195,24 @@ button.tile:hover {
 button.tile.civic:hover {
   outline: 2px solid var(--map-line);
 }
-button.tile.forSale {
-  animation: forsale-pulse 1.1s steps(2, end) infinite;
+@media (prefers-reduced-motion: no-preference) {
+  button.tile.forSale {
+    animation: forsale-pulse 1.1s steps(2, end) infinite;
+  }
 }
 @keyframes forsale-pulse {
   50% {
     opacity: 0.25;
+  }
+}
+/* a phone is just wide enough for the five landmarks side by side */
+@media (max-width: 480px) {
+  .city-grid {
+    grid-template-columns: repeat(var(--cols), 1.45em);
+    padding-inline: 0;
+  }
+  .tile {
+    width: 100%;
   }
 }
 /* street gridlines (City Planner upgrade) */
@@ -274,7 +286,7 @@ button.tile.forSale {
 .float-win {
   position: absolute;
   width: min(94vw, 620px);
-  max-height: calc(100vh - 112px);
+  max-height: calc(100vh - var(--open-top) - var(--space-2));
   display: flex;
   flex-direction: column;
   background: var(--surface);

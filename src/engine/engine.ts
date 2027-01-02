@@ -329,7 +329,9 @@ export class Engine {
   // --- contracts ---------------------------------------------------------
 
   canDeliver(c: Contract): boolean {
-    return c.items.every((it) => this.state.resources[it.resource].gte(it.amount))
+    const needed = (r: ResourceId) =>
+      c.items.reduce((sum, it) => sum + (it.resource === r ? it.amount : 0), 0)
+    return c.items.every((it) => this.state.resources[it.resource].gte(needed(it.resource)))
   }
 
   acceptContract(id: number): boolean {
@@ -503,6 +505,8 @@ export class Engine {
 
   private tickFinance(dt: number): void {
     const f = this.state.finance
+    // One long step (time away) earns simple interest. On purpose: compounded like played time,
+    // a loan would grow 100,000-fold overnight.
     if (f.savings.gt(0)) f.savings = f.savings.add(f.savings.mul((SAVINGS_APR * dt) / GAME_YEAR))
     if (f.debt.gt(0)) f.debt = f.debt.add(f.debt.mul((LOAN_APR * dt) / GAME_YEAR))
     for (let i = f.bonds.length - 1; i >= 0; i--) {

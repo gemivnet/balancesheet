@@ -14,4 +14,13 @@ describe('offline earnings', () => {
     expect(e.state.cash.toNumber()).toBeCloseTo(130_000)
     expect(res!.earned.toNumber()).toBeCloseTo(30_000)
   })
+
+  it('says what the loan grew by', () => {
+    const state = initialState()
+    state.rentals = 1
+    state.finance.debt = D(1000)
+    const off = applyOffline(new Engine(state), state.lastSaved + 300_000)!
+    expect(off.earned.toNumber()).toBe(2400) // 8 a second
+    expect(off.interest.toNumber()).toBe(120) // one game year at 12%
+  })
 })

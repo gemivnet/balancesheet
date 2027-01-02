@@ -72,6 +72,7 @@
   </ul>
   <p class="ss-hint">
     Park spare cash in savings, or borrow against your assets to expand faster —
-    just mind the interest.
+    just mind the interest. A year in this city passes in {view.finance
+      .yearText}.
   </p>
 </section>
